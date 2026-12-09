@@ -1,0 +1,132 @@
+
+.login-panitia-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #102b22, #1d5941);
+  font-family: Arial, sans-serif;
+}
+
+.login-panitia-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 40px 34px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.login-panitia-logo {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #e8f4ec;
+  color: #17633e;
+  font-size: 38px;
+}
+
+.login-panitia-eyebrow {
+  color: #258052;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.login-panitia-card h1 {
+  margin: 14px 0 8px;
+  color: #173d2c;
+  font-size: 30px;
+}
+
+.login-panitia-description {
+  margin-bottom: 30px;
+  color: #718078;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-panitia-card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.login-panitia-card label {
+  margin: 14px 0 8px;
+  color: #294637;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-panitia-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 15px;
+  border: 1px solid #dce6df;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+.login-panitia-card input:focus {
+  border-color: #258052;
+  box-shadow: 0 0 0 3px rgba(37, 128, 82, 0.1);
+}
+
+.login-panitia-card form button {
+  margin-top: 25px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #17633e;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-panitia-card form button:hover {
+  background: #104c2e;
+}
+
+.login-panitia-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-panitia-error {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-panitia-back {
+  margin-top: 25px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #47705a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.login-panitia-back:hover {
+  color: #17633e;
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .login-panitia-card {
+    padding: 32px 22px;
+  }
+}
