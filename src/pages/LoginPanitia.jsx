@@ -52,7 +52,7 @@ function LoginPanitia() {
         <div className="login-panitia-logo">⚜</div>
 
         <span className="login-panitia-eyebrow">
-          GERAKAN PRAMUKA KABUPATEN BEKASI
+          GERAKAN PRAMUKA KWARTIR RANTING CIKARANG UTARA
         </span>
 
         <h1>Login Panitia</h1>

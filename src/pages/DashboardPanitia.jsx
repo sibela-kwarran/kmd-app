@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import * as XLSX from "xlsx";
 import "./DashboardPanitia.css";
 
 function DashboardPanitia() {
@@ -225,6 +226,59 @@ function DashboardPanitia() {
     });
   }
 
+  function unduhLaporanExcel() {
+    const barisExcel = dataTerfilter.map((item, index) => ({
+      "No.": index + 1,
+      "Nomor Registrasi": item.peserta?.nomor_registrasi || "-",
+      "Nama Lengkap": item.peserta?.nama_lengkap || "-",
+      "Tempat Lahir": item.peserta?.tempat_lahir || "-",
+      "Tanggal Lahir": item.peserta?.tanggal_lahir || "-",
+      "Jenis Kelamin": item.peserta?.jenis_kelamin || "-",
+      "Agama": item.peserta?.agama || "-",
+      "Alamat": item.peserta?.alamat || "-",
+      "Nomor WhatsApp": item.peserta?.nomor_hp || "-",
+      "Pangkalan": item.peserta?.pangkalan || "-",
+      "Kwarran": item.peserta?.kwarran || "-",
+      "Golongan": item.peserta?.golongan || "-",
+      "Nomor Gudep": item.peserta?.nomor_gudep || "-",
+      "Jabatan Pramuka": item.peserta?.jabatan_pramuka || "-",
+      "Golongan Dibina": item.peserta?.golongan_dibina || "-",
+      "Pendidikan Terakhir": item.peserta?.pendidikan_terakhir || "-",
+      "Ketua Mabigus": item.peserta?.nama_ketua_mabigus || "-",
+      "WhatsApp Pembina": item.peserta?.wa_pembina || "-",
+      "Tanggal Daftar": item.tanggal_daftar ? new Date(item.tanggal_daftar).toLocaleString("id-ID") : "-",
+      "Status Pendaftaran": labelStatus(item.status),
+      "Nama Pemilik Rekening": item.nama_pemilik_rekening || "-",
+      "Bank Pengirim": item.nama_bank_pengirim || "-",
+      "Tanggal Pembayaran": item.tanggal_pembayaran || "-",
+      "Nominal Pembayaran": Number(item.nominal_pembayaran || 0),
+      "Metode Pembayaran": item.metode_pembayaran || "-",
+      "Status Pembayaran": labelStatus(item.status_pembayaran),
+    }));
+
+    const lembar = XLSX.utils.json_to_sheet(barisExcel);
+    lembar["!cols"] = Object.keys(barisExcel[0] || { "Data": "" }).map((judul) => ({ wch: Math.min(Math.max(judul.length + 4, 16), 32) }));
+    const buku = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(buku, lembar, "Data Peserta");
+
+    const ringkasan = [
+      { "Keterangan": "LAPORAN DATA PESERTA E-KMD 2026", "Jumlah": "" },
+      { "Keterangan": "Kwarran Cikarang Utara", "Jumlah": "" },
+      { "Keterangan": "Tanggal Unduh", "Jumlah": new Date().toLocaleString("id-ID") },
+      { "Keterangan": "Filter Status Pembayaran", "Jumlah": filterStatus === "semua" ? "Semua Status" : labelStatus(filterStatus) },
+      { "Keterangan": "Total Peserta", "Jumlah": dataTerfilter.length },
+      { "Keterangan": "Menunggu Verifikasi", "Jumlah": dataTerfilter.filter((item) => item.status_pembayaran === "menunggu_verifikasi").length },
+      { "Keterangan": "Terverifikasi", "Jumlah": dataTerfilter.filter((item) => item.status_pembayaran === "terverifikasi").length },
+      { "Keterangan": "Ditolak", "Jumlah": dataTerfilter.filter((item) => item.status_pembayaran === "ditolak" || item.status === "ditolak").length },
+    ];
+    const lembarRingkasan = XLSX.utils.json_to_sheet(ringkasan);
+    lembarRingkasan["!cols"] = [{ wch: 32 }, { wch: 28 }];
+    XLSX.utils.book_append_sheet(buku, lembarRingkasan, "Ringkasan");
+
+    const tanggal = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(buku, `Laporan_Peserta_E-KMD_2026_${tanggal}.xlsx`);
+  }
+
   function formatRupiah(nominal) {
     return Number(nominal || 0).toLocaleString("id-ID", {
       style: "currency",
@@ -299,6 +353,19 @@ function DashboardPanitia() {
           >
             ✓ Verifikasi Pembayaran
           </button>
+ 
+          <button
+            className={`sidebar-menu-item sidebar-menu-button ${
+              activeMenu === "laporan" ? "active" : ""
+            }`}
+            onClick={() => {
+              setPencarian("");
+              setFilterStatus("semua");
+              setActiveMenu("laporan");
+            }}
+          >
+            ▤ Laporan Data Peserta
+          </button>
         </div>
 
         <button className="sidebar-logout" onClick={handleLogout}>
@@ -307,6 +374,50 @@ function DashboardPanitia() {
       </aside>
 
       <main className="dashboard-main">
+        <style>{`
+          .print-only { display: none; }
+          .laporan-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+          .laporan-ringkasan {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding: 14px 0;
+            color: #425348;
+            font-size: 13px;
+          }
+          @media print {
+            @page { size: landscape; margin: 12mm; }
+            body * { visibility: hidden !important; }
+            .laporan-print-area, .laporan-print-area * {
+              visibility: visible !important;
+            }
+            .laporan-print-area {
+              position: absolute !important;
+              inset: 0 auto auto 0 !important;
+              width: 100% !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              box-shadow: none !important;
+              background: #fff !important;
+            }
+            .print-only { display: block !important; }
+            .no-print, .dashboard-sidebar, .dashboard-header,
+            .dashboard-message, .detail-overlay { display: none !important; }
+            .laporan-print-heading { text-align: center; margin-bottom: 18px; }
+            .laporan-print-heading h1 { font-size: 18px; margin: 0 0 5px; }
+            .laporan-print-heading p { margin: 3px 0; font-size: 11px; }
+            .laporan-print-area .dashboard-table-wrap { overflow: visible !important; }
+            .laporan-table { width: 100% !important; border-collapse: collapse !important; font-size: 9px !important; }
+            .laporan-table th, .laporan-table td {
+              border: 1px solid #555 !important;
+              padding: 5px !important;
+              color: #111 !important;
+              white-space: normal !important;
+            }
+            .laporan-table th { background: #eee !important; }
+            .laporan-ringkasan { font-size: 10px; }
+          }
+        `}</style>
         <header className="dashboard-header">
           <div>
             <span className="dashboard-eyebrow">
@@ -317,7 +428,9 @@ function DashboardPanitia() {
                 ? "Dashboard Panitia"
                 : activeMenu === "peserta"
                 ? "Data Peserta"
-                : "Verifikasi Pembayaran"}
+                : activeMenu === "verifikasi"
+                ? "Verifikasi Pembayaran"
+                : "Laporan Data Peserta"}
             </h1>
             <p>Pengelolaan Peserta Kursus Mahir Dasar</p>
           </div>
@@ -338,7 +451,118 @@ function DashboardPanitia() {
           </div>
         )}
 
-        {activeMenu === "dashboard" ? (
+        {activeMenu === "laporan" ? (
+          <section className="dashboard-table-section laporan-print-area" id="laporan-peserta">
+            <div className="print-only laporan-print-heading">
+              <h1>LAPORAN DATA PESERTA E-KMD 2026</h1>
+              <p>KWARTIR RANTING CIKARANG UTARA</p>
+              <p>Dicetak: {new Date().toLocaleString("id-ID")}</p>
+            </div>
+
+            <div className="table-heading no-print">
+              <div>
+                <h2>Laporan Data Peserta</h2>
+                <p>Rekapitulasi seluruh peserta yang telah terdaftar pada E-KMD 2026.</p>
+              </div>
+              <div className="laporan-actions">
+                <button
+                  className="refresh-button"
+                  onClick={unduhLaporanExcel}
+                  disabled={dataTerfilter.length === 0}
+                >
+                  ↓ Unduh Excel
+                </button>
+                <button
+                  className="refresh-button"
+                  onClick={() => window.print()}
+                >
+                  ▣ Cetak Laporan
+                </button>
+                <button
+                  className="refresh-button"
+                  onClick={() => {
+                    setLoading(true);
+                    ambilDataPeserta()
+                      .catch((error) => setPesan(error.message))
+                      .finally(() => setLoading(false));
+                  }}
+                >
+                  ↻ Muat Ulang
+                </button>
+              </div>
+            </div>
+
+            <div className="table-tools no-print">
+              <input
+                type="search"
+                placeholder="Cari nama, nomor registrasi, Kwarran, pangkalan..."
+                value={pencarian}
+                onChange={(e) => setPencarian(e.target.value)}
+              />
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+              >
+                <option value="semua">Semua Status Pembayaran</option>
+                <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                <option value="terverifikasi">Terverifikasi</option>
+                <option value="ditolak">Ditolak</option>
+              </select>
+            </div>
+
+            <div className="laporan-ringkasan">
+              <strong>Total data: {dataTerfilter.length} peserta</strong>
+              <span>Menunggu: {dataTerfilter.filter((item) => item.status_pembayaran === "menunggu_verifikasi").length}</span>
+              <span>Terverifikasi: {dataTerfilter.filter((item) => item.status_pembayaran === "terverifikasi").length}</span>
+              <span>Ditolak: {dataTerfilter.filter((item) => item.status_pembayaran === "ditolak" || item.status === "ditolak").length}</span>
+            </div>
+
+            <div className="dashboard-table-wrap">
+              <table className="dashboard-table laporan-table">
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Nomor Registrasi</th>
+                    <th>Nama Peserta</th>
+                    <th>Kwarran</th>
+                    <th>Pangkalan</th>
+                    <th>WhatsApp</th>
+                    <th>Tanggal Daftar</th>
+                    <th>Status Pendaftaran</th>
+                    <th>Status Pembayaran</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dataTerfilter.length === 0 ? (
+                    <tr>
+                      <td colSpan="9" className="table-empty">
+                        Belum ada data peserta yang ditemukan.
+                      </td>
+                    </tr>
+                  ) : (
+                    dataTerfilter.map((item, index) => (
+                      <tr key={item.id}>
+                        <td>{index + 1}</td>
+                        <td><strong>{item.peserta?.nomor_registrasi || "-"}</strong></td>
+                        <td>{item.peserta?.nama_lengkap || "-"}</td>
+                        <td>{item.peserta?.kwarran || "-"}</td>
+                        <td>{item.peserta?.pangkalan || "-"}</td>
+                        <td>{item.peserta?.nomor_hp || "-"}</td>
+                        <td>{formatTanggal(item.tanggal_daftar)}</td>
+                        <td>{labelStatus(item.status)}</td>
+                        <td>{labelStatus(item.status_pembayaran)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="table-footer no-print">
+              Menampilkan {dataTerfilter.length} dari {totalPeserta} pendaftar.
+            </div>
+          </section>
+        ) : activeMenu === "dashboard" ? (
           <>
             <section className="dashboard-welcome" id="dashboard-ringkasan">
               <div>

@@ -1,6 +1,6 @@
 
 import './App.css'
-import FormPendaftaran from './components/FormPendaftaran'
+import FormPendaftaran from "./components/FormPendaftaran";
 import { Routes, Route, Link } from "react-router-dom";
 import { useState } from "react";
 import LoginPanitia from "./pages/LoginPanitia";

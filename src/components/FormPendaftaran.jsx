@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import "./FormPendaftaran.css";
@@ -150,41 +149,6 @@ export default function FormPendaftaran() {
       }
     }
 
-const unduhBuktiPDF = () => {
-  const elemen = document.getElementById("bukti-pendaftaran");
-
-  if (!elemen) {
-    alert("Bukti pendaftaran tidak ditemukan.");
-    return;
-  }
-
-  const namaFile = `Bukti-Pendaftaran-KMD-${nomorRegistrasi}.pdf`;
-
-  const opsi = {
-    margin: 10,
-    filename: namaFile,
-    image: {
-      type: "jpeg",
-      quality: 0.98,
-    },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-    },
-    jsPDF: {
-      unit: "mm",
-      format: "a4",
-      orientation: "portrait",
-    },
-  };
-
-  html2pdf().set(opsi).from(elemen).save();
-};
-
-
-
-
     return true;
   }
 
@@ -276,7 +240,46 @@ const unduhBuktiPDF = () => {
   }
 
   function cetakBukti() {
-    window.print();
+    const elemen = document.getElementById("bukti-kmd");
+
+    if (!elemen) {
+      alert("Bukti pendaftaran tidak ditemukan.");
+      return;
+    }
+
+    const namaFile = `Bukti-Pendaftaran-KMD-${nomorRegistrasi}.pdf`;
+
+    const opsi = {
+      margin: [12, 12, 12, 12],
+      filename: namaFile,
+      image: {
+        type: "jpeg",
+        quality: 0.98,
+      },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      },
+      jsPDF: {
+        unit: "mm",
+        format: "a4",
+        orientation: "portrait",
+      },
+      pagebreak: {
+        mode: ["avoid-all", "css", "legacy"],
+      },
+    };
+
+    html2pdf()
+      .set(opsi)
+      .from(elemen)
+      .save()
+      .catch((err) => {
+        console.error("Gagal membuat PDF:", err);
+        alert("PDF belum berhasil dibuat. Silakan coba kembali.");
+      });
   }
 
   function barisKonfirmasi(label, nilai) {
